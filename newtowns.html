@@ -1,0 +1,684 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>수도권 신도시 — 계획 가구·인구 비교</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@300;400;500;700&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #ffffff;
+    --fg: #111111;
+    --muted: #6b7280;
+    --line: #e5e7eb;
+    --line-strong: #d1d5db;
+    --accent: #2563eb;
+    --hover: #f9fafb;
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+
+  html, body {
+    background: var(--bg);
+    color: var(--fg);
+    font-family: 'Noto Sans KR', sans-serif;
+    font-weight: 400;
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+  }
+
+  .container {
+    max-width: 1100px;
+    margin: 0 auto;
+    padding: 80px 32px 96px;
+  }
+
+  /* HEADER */
+  .header {
+    margin-bottom: 64px;
+  }
+
+  .eyebrow {
+    font-size: 13px;
+    color: var(--muted);
+    margin-bottom: 16px;
+    font-weight: 500;
+  }
+
+  h1 {
+    font-size: clamp(32px, 5vw, 44px);
+    font-weight: 700;
+    letter-spacing: -0.02em;
+    line-height: 1.2;
+    margin-bottom: 16px;
+  }
+
+  .lede {
+    font-size: 16px;
+    line-height: 1.7;
+    color: var(--muted);
+    max-width: 640px;
+  }
+
+  /* SUMMARY */
+  .summary {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 32px;
+    padding: 32px 0;
+    margin-bottom: 48px;
+    border-top: 1px solid var(--line);
+    border-bottom: 1px solid var(--line);
+  }
+
+  .summary-item .label {
+    font-size: 12px;
+    color: var(--muted);
+    margin-bottom: 8px;
+    font-weight: 500;
+  }
+
+  .summary-item .value {
+    font-size: 24px;
+    font-weight: 700;
+    letter-spacing: -0.02em;
+  }
+
+  .summary-item .value .unit {
+    font-size: 13px;
+    color: var(--muted);
+    font-weight: 400;
+    margin-left: 4px;
+  }
+
+  /* CONTROLS */
+  .controls {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 24px;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 24px;
+  }
+
+  .filter-group {
+    display: flex;
+    gap: 4px;
+    background: #f3f4f6;
+    padding: 4px;
+    border-radius: 8px;
+  }
+
+  .filter-btn {
+    background: transparent;
+    border: none;
+    color: var(--muted);
+    padding: 6px 14px;
+    font-family: inherit;
+    font-size: 13px;
+    font-weight: 500;
+    cursor: pointer;
+    border-radius: 6px;
+    transition: all 0.15s ease;
+  }
+
+  .filter-btn:hover {
+    color: var(--fg);
+  }
+
+  .filter-btn.active {
+    background: white;
+    color: var(--fg);
+    box-shadow: 0 1px 2px rgba(0,0,0,0.05);
+  }
+
+  .sort-group {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    font-size: 13px;
+    color: var(--muted);
+  }
+
+  .sort-group select {
+    background: white;
+    border: 1px solid var(--line-strong);
+    padding: 6px 10px;
+    font-family: inherit;
+    font-size: 13px;
+    color: var(--fg);
+    cursor: pointer;
+    border-radius: 6px;
+  }
+
+  /* CARD GRID */
+  .city-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+    gap: 12px;
+    margin-bottom: 96px;
+  }
+
+  .city-card {
+    background: white;
+    border: 1px solid var(--line);
+    border-radius: 12px;
+    padding: 20px;
+    cursor: pointer;
+    transition: all 0.2s ease;
+  }
+
+  .city-card:hover {
+    border-color: var(--line-strong);
+    transform: translateY(-1px);
+  }
+
+  .city-card.expanded {
+    border-color: var(--fg);
+  }
+
+  .card-top {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+    margin-bottom: 16px;
+  }
+
+  .card-name {
+    font-size: 20px;
+    font-weight: 700;
+    letter-spacing: -0.02em;
+  }
+
+  .card-name .sub {
+    font-size: 13px;
+    color: var(--muted);
+    font-weight: 400;
+    margin-left: 4px;
+  }
+
+  .card-tag {
+    font-size: 11px;
+    color: var(--muted);
+    background: #f3f4f6;
+    padding: 3px 8px;
+    border-radius: 4px;
+    font-weight: 500;
+    white-space: nowrap;
+  }
+
+  .card-tag.gen-1 { background: #fee2e2; color: #b91c1c; }
+  .card-tag.gen-2 { background: #dcfce7; color: #15803d; }
+  .card-tag.gen-other { background: #fef3c7; color: #a16207; }
+
+  .card-loc {
+    font-size: 13px;
+    color: var(--muted);
+    margin-bottom: 16px;
+    line-height: 1.5;
+  }
+
+  .stats {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 12px;
+  }
+
+  .stat {
+    padding-top: 12px;
+    border-top: 1px solid var(--line);
+  }
+
+  .stat-label {
+    font-size: 11px;
+    color: var(--muted);
+    margin-bottom: 4px;
+  }
+
+  .stat-value {
+    font-size: 16px;
+    font-weight: 700;
+    letter-spacing: -0.01em;
+  }
+
+  .stat-value .unit {
+    font-size: 11px;
+    color: var(--muted);
+    font-weight: 400;
+    margin-left: 2px;
+  }
+
+  /* Expanded */
+  .card-detail {
+    max-height: 0;
+    overflow: hidden;
+    transition: max-height 0.3s ease;
+  }
+
+  .city-card.expanded .card-detail {
+    max-height: 400px;
+  }
+
+  .detail-inner {
+    margin-top: 16px;
+    padding-top: 16px;
+    border-top: 1px solid var(--line);
+    font-size: 13px;
+    line-height: 1.65;
+    color: var(--muted);
+  }
+
+  .detail-extra {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 12px;
+    margin-top: 16px;
+  }
+
+  .detail-extra .ex-label {
+    font-size: 11px;
+    color: var(--muted);
+    margin-bottom: 2px;
+  }
+
+  .detail-extra .ex-value {
+    font-size: 13px;
+    color: var(--fg);
+    font-weight: 500;
+  }
+
+  /* CHART SECTION */
+  .chart-section h2 {
+    font-size: 22px;
+    font-weight: 700;
+    letter-spacing: -0.02em;
+    margin-bottom: 8px;
+  }
+
+  .chart-section .desc {
+    font-size: 14px;
+    color: var(--muted);
+    margin-bottom: 24px;
+  }
+
+  .chart-tabs {
+    display: flex;
+    gap: 4px;
+    background: #f3f4f6;
+    padding: 4px;
+    border-radius: 8px;
+    margin-bottom: 24px;
+    width: fit-content;
+  }
+
+  .chart-container {
+    background: white;
+    border: 1px solid var(--line);
+    border-radius: 12px;
+    padding: 24px;
+  }
+
+  .chart-row {
+    display: grid;
+    grid-template-columns: 110px 1fr 90px;
+    align-items: center;
+    gap: 16px;
+    padding: 12px 0;
+    border-bottom: 1px solid var(--line);
+  }
+
+  .chart-row:last-child { border-bottom: none; }
+
+  .chart-row .name {
+    font-size: 14px;
+    font-weight: 500;
+  }
+
+  .chart-bar {
+    height: 8px;
+    background: #f3f4f6;
+    border-radius: 4px;
+    overflow: hidden;
+  }
+
+  .chart-bar-fill {
+    height: 100%;
+    border-radius: 4px;
+    width: 0;
+    transition: width 0.6s ease;
+    background: var(--fg);
+  }
+
+  .chart-bar-fill.gen-1 { background: #ef4444; }
+  .chart-bar-fill.gen-2 { background: #22c55e; }
+  .chart-bar-fill.gen-other { background: #eab308; }
+
+  .chart-row .val {
+    text-align: right;
+    font-size: 14px;
+    font-weight: 600;
+    letter-spacing: -0.01em;
+  }
+
+  .chart-row .val .unit {
+    font-size: 11px;
+    color: var(--muted);
+    font-weight: 400;
+    margin-left: 2px;
+  }
+
+  /* FOOTER */
+  footer {
+    margin-top: 80px;
+    padding-top: 24px;
+    border-top: 1px solid var(--line);
+    font-size: 12px;
+    color: var(--muted);
+    line-height: 1.7;
+  }
+
+  /* Responsive */
+  @media (max-width: 768px) {
+    .container { padding: 48px 20px 64px; }
+    .summary { grid-template-columns: repeat(2, 1fr); gap: 20px; }
+    .city-grid { grid-template-columns: 1fr; }
+    .chart-row { grid-template-columns: 80px 1fr 70px; gap: 8px; }
+    .controls { flex-direction: column; align-items: stretch; }
+  }
+</style>
+</head>
+<body>
+
+<div class="container">
+
+  <header class="header">
+    <div class="eyebrow">Seoul Metro · 도시 데이터</div>
+    <h1>수도권 주요 신도시<br>계획 가구 · 인구</h1>
+    <p class="lede">
+      과천 본도심부터 1·2기 신도시까지, 여덟 개 도시의 최초 계획 수치를 비교합니다.
+      카드를 클릭하면 상세 정보가 표시됩니다.
+    </p>
+  </header>
+
+  <section class="summary">
+    <div class="summary-item">
+      <div class="label">도시 수</div>
+      <div class="value" id="totalCities">8<span class="unit">곳</span></div>
+    </div>
+    <div class="summary-item">
+      <div class="label">총 계획 가구</div>
+      <div class="value" id="totalHouseholds">—<span class="unit">가구</span></div>
+    </div>
+    <div class="summary-item">
+      <div class="label">총 계획 인구</div>
+      <div class="value" id="totalPop">—<span class="unit">만 명</span></div>
+    </div>
+    <div class="summary-item">
+      <div class="label">평균 밀도</div>
+      <div class="value" id="avgDensity">—<span class="unit">명/㎢</span></div>
+    </div>
+  </section>
+
+  <div class="controls">
+    <div class="filter-group" id="filterGroup">
+      <button class="filter-btn active" data-filter="all">전체</button>
+      <button class="filter-btn" data-filter="gen-1">1기</button>
+      <button class="filter-btn" data-filter="gen-2">2기</button>
+      <button class="filter-btn" data-filter="gen-other">기타</button>
+    </div>
+    <div class="sort-group">
+      <span>정렬</span>
+      <select id="sortBy">
+        <option value="default">기본순</option>
+        <option value="households-desc">가구 많은 순</option>
+        <option value="population-desc">인구 많은 순</option>
+        <option value="area-desc">면적 큰 순</option>
+        <option value="year-asc">조성 연도순</option>
+      </select>
+    </div>
+  </div>
+
+  <div class="city-grid" id="cityGrid"></div>
+
+  <section class="chart-section">
+    <h2>한눈에 비교</h2>
+    <p class="desc">지표를 선택해 도시 간 규모를 비교해보세요.</p>
+
+    <div class="chart-tabs" id="chartTabs">
+      <button class="filter-btn active" data-metric="households">계획 가구</button>
+      <button class="filter-btn" data-metric="population">계획 인구</button>
+      <button class="filter-btn" data-metric="area">면적</button>
+    </div>
+
+    <div class="chart-container">
+      <div id="chartBody"></div>
+    </div>
+  </section>
+
+  <footer>
+    출처 · 국토교통부, LH, 위키백과, 한국경제 외 &nbsp;|&nbsp; 업데이트 · 2026.04.30<br>
+    수치는 최초 계획 기준이며, 실제 입주 결과와 다를 수 있습니다.
+  </footer>
+
+</div>
+
+<script>
+  const cities = [
+    {
+      id: 'gwacheon', name: '과천', sub: '본도심',
+      gen: 'gen-other', genLabel: '행정도시',
+      loc: '경기 과천시 중앙·별양·부림동 일대',
+      area: 4.0, households: 13800, population: 6.5, year: 1982,
+      detail: '1980년 정부의 행정기능 분산을 위해 조성된 소규모 계획도시. 정부과천청사를 중심으로 주공아파트 단지가 들어섰다. 일반적으로 1·2·3기 신도시 분류에는 포함되지 않는다.'
+    },
+    {
+      id: 'juam', name: '과천주암', sub: '',
+      gen: 'gen-other', genLabel: '공공임대',
+      loc: '경기 과천시 과천동·주암동 일원',
+      area: 0.93, households: 6158, population: 1.5, year: 2016,
+      detail: '공공지원 민간임대주택 공급촉진지구. 2016년 지구지정 후 2026년 준공 예정. 신혼희망타운·행복주택 등 청년·신혼부부 위주로 공급된다.'
+    },
+    {
+      id: 'pangyo', name: '판교', sub: '',
+      gen: 'gen-2', genLabel: '2기',
+      loc: '경기 성남시 분당구 판교·삼평·백현동 일원',
+      area: 8.92, households: 29000, population: 8.8, year: 2003,
+      detail: '강남 주택수요를 분산하고 자족 기능을 갖추도록 설계된 2기 신도시. IT·게임 기업이 집중된 판교테크노밸리가 함께 조성되어 자족형 신도시의 대표 사례로 꼽힌다.'
+    },
+    {
+      id: 'wirye', name: '위례', sub: '',
+      gen: 'gen-2', genLabel: '2기',
+      loc: '서울 송파구 / 성남 수정구 / 하남시',
+      area: 6.77, households: 42910, population: 10.7, year: 2008,
+      detail: '서울·성남·하남 3개 시에 걸친 독특한 신도시. 군부지(특전사 등) 이전 후 그린벨트를 해제해 조성됐다. 초안 4.6만 가구에서 4.3만으로 조정됐다.'
+    },
+    {
+      id: 'bundang', name: '분당', sub: '',
+      gen: 'gen-1', genLabel: '1기',
+      loc: '경기 성남시 분당구 일대',
+      area: 19.6, households: 97500, population: 39.0, year: 1991,
+      detail: '1기 신도시 중 가장 큰 규모. "천당 아래 분당"이라는 슬로건이 상징하듯 강남 대체 베드타운으로 설계됐다. 현재 노후계획도시 정비특별법으로 53.7만 가구 규모로 재정비 추진 중.'
+    },
+    {
+      id: 'pyeongchon', name: '평촌', sub: '',
+      gen: 'gen-1', genLabel: '1기',
+      loc: '경기 안양시 동안구',
+      area: 5.1, households: 42000, population: 16.8, year: 1992,
+      detail: '안양시 신시가지 개념으로 조성된 1기 신도시. 좁은 부지에 높은 인구밀도로 설계됐고, 안양시청 등 시 행정기능을 처음부터 반영했다.'
+    },
+    {
+      id: 'gwanggyo', name: '광교', sub: '',
+      gen: 'gen-2', genLabel: '2기',
+      loc: '경기 수원시 영통구 / 용인시 수지구',
+      area: 11.30, households: 31000, population: 7.7, year: 2007,
+      detail: '경기도가 직접 주도해 조성한 최초의 지자체 신도시. 경기도청·법조타운 등 행정 인프라가 집중되어 있다. 녹지율 41.7%로 친환경 신도시를 표방했다.'
+    },
+    {
+      id: 'ilsan', name: '일산', sub: '',
+      gen: 'gen-1', genLabel: '1기',
+      loc: '경기 고양시 일산동·서구',
+      area: 15.74, households: 69000, population: 27.6, year: 1992,
+      detail: '1기 신도시 중 두 번째로 큰 규모. 분당과 함께 허허벌판에 조성된 진정한 의미의 신도시로, 인구밀도 ha당 175명으로 가장 낮게 설계됐다. 호수공원 등 녹지 비중이 높다.'
+    }
+  ];
+
+  const grid = document.getElementById('cityGrid');
+  const chartBody = document.getElementById('chartBody');
+  let currentFilter = 'all';
+  let currentMetric = 'households';
+
+  const fmt = (n) => n.toLocaleString('ko-KR');
+
+  const maxHouseholds = Math.max(...cities.map(c => c.households));
+  const maxPopulation = Math.max(...cities.map(c => c.population));
+  const maxArea = Math.max(...cities.map(c => c.area));
+
+  function updateSummary(list) {
+    const totalHH = list.reduce((s, c) => s + c.households, 0);
+    const totalPop = list.reduce((s, c) => s + c.population, 0);
+    const totalArea = list.reduce((s, c) => s + c.area, 0);
+    const density = totalArea > 0 ? Math.round((totalPop * 10000) / totalArea) : 0;
+
+    document.getElementById('totalCities').innerHTML = list.length + '<span class="unit">곳</span>';
+    document.getElementById('totalHouseholds').innerHTML = fmt(totalHH) + '<span class="unit">가구</span>';
+    document.getElementById('totalPop').innerHTML = totalPop.toFixed(1) + '<span class="unit">만 명</span>';
+    document.getElementById('avgDensity').innerHTML = fmt(density) + '<span class="unit">명/㎢</span>';
+  }
+
+  function renderGrid() {
+    let list = currentFilter === 'all'
+      ? [...cities]
+      : cities.filter(c => c.gen === currentFilter);
+
+    const sortBy = document.getElementById('sortBy').value;
+    if (sortBy === 'households-desc') list.sort((a, b) => b.households - a.households);
+    else if (sortBy === 'population-desc') list.sort((a, b) => b.population - a.population);
+    else if (sortBy === 'area-desc') list.sort((a, b) => b.area - a.area);
+    else if (sortBy === 'year-asc') list.sort((a, b) => a.year - b.year);
+
+    grid.innerHTML = '';
+    list.forEach(c => {
+      const card = document.createElement('div');
+      card.className = 'city-card';
+
+      card.innerHTML = `
+        <div class="card-top">
+          <div class="card-name">${c.name}${c.sub ? `<span class="sub">${c.sub}</span>` : ''}</div>
+          <span class="card-tag ${c.gen}">${c.genLabel}</span>
+        </div>
+        <div class="card-loc">${c.loc}</div>
+        <div class="stats">
+          <div class="stat">
+            <div class="stat-label">가구</div>
+            <div class="stat-value">${fmt(c.households)}</div>
+          </div>
+          <div class="stat">
+            <div class="stat-label">인구</div>
+            <div class="stat-value">${c.population.toFixed(1)}<span class="unit">만</span></div>
+          </div>
+        </div>
+        <div class="card-detail">
+          <div class="detail-inner">
+            ${c.detail}
+            <div class="detail-extra">
+              <div>
+                <div class="ex-label">면적</div>
+                <div class="ex-value">${c.area} km²</div>
+              </div>
+              <div>
+                <div class="ex-label">조성 시작</div>
+                <div class="ex-value">${c.year}</div>
+              </div>
+              <div>
+                <div class="ex-label">인구밀도</div>
+                <div class="ex-value">${fmt(Math.round((c.population * 10000) / c.area))} 명/km²</div>
+              </div>
+              <div>
+                <div class="ex-label">가구당 인원</div>
+                <div class="ex-value">${((c.population * 10000) / c.households).toFixed(2)} 명</div>
+              </div>
+            </div>
+          </div>
+        </div>
+      `;
+
+      card.addEventListener('click', () => card.classList.toggle('expanded'));
+      grid.appendChild(card);
+    });
+
+    updateSummary(list);
+  }
+
+  function renderChart() {
+    let list = [...cities];
+    let max, label, getValue;
+
+    if (currentMetric === 'households') {
+      max = maxHouseholds; label = '가구';
+      getValue = c => c.households;
+      list.sort((a, b) => b.households - a.households);
+    } else if (currentMetric === 'population') {
+      max = maxPopulation; label = '만 명';
+      getValue = c => c.population;
+      list.sort((a, b) => b.population - a.population);
+    } else {
+      max = maxArea; label = 'km²';
+      getValue = c => c.area;
+      list.sort((a, b) => b.area - a.area);
+    }
+
+    chartBody.innerHTML = '';
+    list.forEach((c, i) => {
+      const row = document.createElement('div');
+      row.className = 'chart-row';
+      const v = getValue(c);
+      const pct = (v / max) * 100;
+      const displayVal = currentMetric === 'households' ? fmt(v)
+                       : currentMetric === 'population' ? v.toFixed(1)
+                       : v.toFixed(2);
+
+      row.innerHTML = `
+        <div class="name">${c.name}${c.sub ? ` ${c.sub}` : ''}</div>
+        <div class="chart-bar"><div class="chart-bar-fill ${c.gen}" data-w="${pct}"></div></div>
+        <div class="val">${displayVal}<span class="unit">${label}</span></div>
+      `;
+      chartBody.appendChild(row);
+    });
+
+    requestAnimationFrame(() => {
+      setTimeout(() => {
+        chartBody.querySelectorAll('.chart-bar-fill').forEach((bar, i) => {
+          setTimeout(() => { bar.style.width = bar.dataset.w + '%'; }, i * 40);
+        });
+      }, 50);
+    });
+  }
+
+  document.querySelectorAll('#filterGroup .filter-btn').forEach(btn => {
+    btn.addEventListener('click', () => {
+      document.querySelectorAll('#filterGroup .filter-btn').forEach(b => b.classList.remove('active'));
+      btn.classList.add('active');
+      currentFilter = btn.dataset.filter;
+      renderGrid();
+    });
+  });
+
+  document.getElementById('sortBy').addEventListener('change', renderGrid);
+
+  document.querySelectorAll('#chartTabs .filter-btn').forEach(btn => {
+    btn.addEventListener('click', () => {
+      document.querySelectorAll('#chartTabs .filter-btn').forEach(b => b.classList.remove('active'));
+      btn.classList.add('active');
+      currentMetric = btn.dataset.metric;
+      renderChart();
+    });
+  });
+
+  renderGrid();
+  renderChart();
+</script>
+
+</body>
+</html>
